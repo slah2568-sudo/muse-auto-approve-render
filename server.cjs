@@ -16,6 +16,14 @@ for (const k of ['MUSE_EMAIL', 'MUSE_USER']) {
 }
 if (process.env.MUSE_PASSWORD) process.env.MUSE_PASSWORD = process.env.MUSE_PASSWORD.trim();
 const hasCreds = Boolean((process.env.MUSE_EMAIL || process.env.MUSE_USER) && process.env.MUSE_PASSWORD);
+if (hasCreds) {
+  // 값 노출 없이 형식만 진단 로그로 남긴다.
+  const e = process.env.MUSE_EMAIL || process.env.MUSE_USER;
+  const at = e.split('@');
+  console.log('[server] email shape: len=' + e.length + ' at=' + (at.length - 1) +
+    ' local_len=' + (at[0] || '').length + ' domain=' + (at[1] || '(none)') +
+    ' spaces=' + /\s/.test(e) + ' non_ascii=' + /[^\x00-\x7F]/.test(e));
+}
 
 let daemon = null;
 let daemonState = hasCreds ? 'starting' : 'waiting_for_credentials';
