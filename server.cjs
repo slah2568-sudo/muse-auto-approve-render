@@ -15,20 +15,25 @@ const hasCreds = Boolean((process.env.MUSE_EMAIL || process.env.MUSE_USER) && pr
 let daemon = null;
 let daemonState = hasCreds ? 'starting' : 'waiting_for_credentials';
 let restartTimer = null;
+let restartDelay = 5000;
+let daemonStartedAt = 0;
 
 function startDaemon() {
   if (!hasCreds || daemon) return;
   daemonState = 'running';
+  daemonStartedAt = Date.now();
   daemon = spawn(process.execPath, [path.join(__dirname, 'muse-daemon.cjs'), '--loop', '10000', '--always', '--fallback-once'], {
     cwd: __dirname,
     env: process.env,
     stdio: 'inherit',
   });
   daemon.on('exit', (code, signal) => {
-    console.log(`[server] daemon exited code=${code} signal=${signal}; restart in 5s`);
+    if (Date.now() - daemonStartedAt > 60000) restartDelay = 5000;
+    console.log(`[server] daemon exited code=${code} signal=${signal}; restart in ${restartDelay / 1000}s`);
     daemon = null;
     daemonState = 'restarting';
-    restartTimer = setTimeout(startDaemon, 5000);
+    restartTimer = setTimeout(startDaemon, restartDelay);
+    restartDelay = Math.min(restartDelay * 2, 60000);
   });
   daemon.on('error', (e) => {
     console.error('[server] daemon spawn error:', e.message);
