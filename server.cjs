@@ -10,6 +10,11 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const PORT = parseInt(process.env.PORT || '10000', 10);
+// 모바일 복사 입력 시 흔한 앞뒤 공백/따옴표를 정리한다 (값 자체는 로그에 남기지 않음).
+for (const k of ['MUSE_EMAIL', 'MUSE_USER']) {
+  if (process.env[k]) process.env[k] = process.env[k].trim().replace(/^["']|["']$/g, '');
+}
+if (process.env.MUSE_PASSWORD) process.env.MUSE_PASSWORD = process.env.MUSE_PASSWORD.trim();
 const hasCreds = Boolean((process.env.MUSE_EMAIL || process.env.MUSE_USER) && process.env.MUSE_PASSWORD);
 
 let daemon = null;
